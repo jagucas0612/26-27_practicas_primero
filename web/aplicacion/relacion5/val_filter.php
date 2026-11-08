@@ -10,7 +10,20 @@
  * @return boolean
  */
 function validaEntero(int &$var, int $min, int $max, int $defecto):bool {
-    return true;
+    $valor = filter_var($var, FILTER_VALIDATE_INT, [
+        'options' => [
+            'min_range' => $min,
+            'max_range' => $max
+        ]
+    ]);
+
+    if ($valor !== false) {
+        $var = $valor;
+        return true;
+    }
+
+    $var = $defecto;
+    return false;
 }
 
 /**
@@ -24,7 +37,15 @@ function validaEntero(int &$var, int $min, int $max, int $defecto):bool {
  * @return boolean
  */
 function validaReal(float &$var, float $min, float $max, float $defecto):bool {
-    return true;
+    $valor = filter_var($var, FILTER_VALIDATE_FLOAT);
+
+    if (($valor !== false) && ($valor >= $min) && ($valor <= $max)) {
+        $var = $valor;
+        return true;
+    }
+
+    $var = $defecto;
+    return false;
 }
 
 /**
@@ -37,7 +58,22 @@ function validaReal(float &$var, float $min, float $max, float $defecto):bool {
  * @return boolean
  */
 function validaFecha(string &$var, string $defecto):bool {
-    return true;
+    $fecha = trim($var);
+    $fechaFiltrada = filter_var($fecha, FILTER_VALIDATE_REGEXP, [
+        'options' => ['regexp' => '/^\d{1,2}\/\d{1,2}\/\d{4}$/']
+    ]);
+
+    if ($fechaFiltrada !== false) {
+        $array = explode('/', $fechaFiltrada);
+
+        if (checkdate($array[1], $array[0], $array[2])) {
+            $var = sprintf('%02d/%02d/%04d', $array[0], $array[1], $array[2]);
+            return true;
+        }
+    }
+
+    $var = $defecto;
+    return false;
 }
 
 /**
@@ -50,7 +86,23 @@ function validaFecha(string &$var, string $defecto):bool {
  * @return boolean
  */
 function validaHora(string &$var, string $defecto):bool {
-    return true;
+    $hora = trim($var);
+    $horaFiltrada = filter_var($hora, FILTER_VALIDATE_REGEXP, [
+        'options' => ['regexp' => '/^\d{1,2}\:\d{1,2}\:\d{1,2}$/']
+    ]);
+
+    if ($horaFiltrada !== false) {
+        $array = explode(':', $horaFiltrada);
+        $date = DateTime::createFromFormat('!H:i:s', $horaFiltrada);
+
+        if (($date !== false) && ($date->format('G:i:s') === sprintf('%d:%02d:%02d', $array[0], $array[1], $array[2]))) {
+            $var = sprintf('%02d:%02d:%02d', $array[0], $array[1], $array[2]);
+            return true;
+        }
+    }
+
+    $var = $defecto;
+    return false;
 }
 
 /**
@@ -62,7 +114,16 @@ function validaHora(string &$var, string $defecto):bool {
  * @return boolean
  */
 function validaEmail(string &$var, string $defecto):bool {
-    return true;
+    $email = trim($var);
+    $emailFiltrado = filter_var($email, FILTER_VALIDATE_EMAIL);
+
+    if ($emailFiltrado !== false) {
+        $var = $emailFiltrado;
+        return true;
+    }
+
+    $var = $defecto;
+    return false;
 }
 
 /**
@@ -75,7 +136,20 @@ function validaEmail(string &$var, string $defecto):bool {
  * @return boolean
  */
 function validaCadena(string &$var, int $longitud, string $defecto):bool {
-    return true;
+    $cadena = trim($var);
+    $cadenaFiltrada = filter_var($cadena, FILTER_VALIDATE_REGEXP, [
+        'options' => [
+            'regexp' => '/^[\s\S]{0,' . $longitud . '}$/u'
+        ]
+    ]);
+
+    if ($cadenaFiltrada !== false) {
+        $var = $cadenaFiltrada;
+        return true;
+    }
+
+    $var = $defecto;
+    return false;
 }
 
 /**
@@ -88,7 +162,18 @@ function validaCadena(string &$var, int $longitud, string $defecto):bool {
  * @return boolean 
  */
 function validaExpresión(string &$var, string $expresion, string $defecto):bool {
-    return true;
+    $cadena = trim($var);
+    $cadenaFiltrada = filter_var($cadena, FILTER_VALIDATE_REGEXP, [
+        'options' => ['regexp' => $expresion]
+    ]);
+
+    if ($cadenaFiltrada !== false) {
+        $var = $cadenaFiltrada;
+        return true;
+    }
+
+    $var = $defecto;
+    return false;
 }
 
 /**
@@ -101,5 +186,13 @@ function validaExpresión(string &$var, string $expresion, string $defecto):bool
  * @return boolean
  */
 function validaRango(mixed $var, array $posibles, int $tipo=1):bool {
-    return true;
+    if ($tipo == 1) {
+        return in_array($var, $posibles);
+    }
+
+    if ($tipo == 2) {
+        return array_key_exists($var, $posibles);
+    }
+
+    return false;
 }

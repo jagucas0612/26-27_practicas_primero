@@ -10,7 +10,13 @@
  * @return boolean
  */
 function validaEntero(int &$var, int $min, int $max, int $defecto):bool {
-    return true;    
+    if(($var >= $min) && ($var <= $max)) {
+        return true;
+    }
+    else {
+        $var = $defecto;
+        return false;
+    }
 }
 
 /**
@@ -24,7 +30,13 @@ function validaEntero(int &$var, int $min, int $max, int $defecto):bool {
  * @return boolean
  */
 function validaReal(float &$var, float $min, float $max, float $defecto):bool {
-    return true;
+    if(($var >= $min) && ($var <= $max)) {
+        return true;
+    }
+    else {
+        $var = $defecto;
+        return false;
+    }
 }
 
 /**
@@ -37,7 +49,25 @@ function validaReal(float &$var, float $min, float $max, float $defecto):bool {
  * @return boolean
  */
 function validaFecha(string &$var, string $defecto):bool {
-    return true;
+
+    $fecha = trim($var);
+    $regex = '/^\d{1,2}\/\d{1,2}\/\d{4}$/';
+
+    if(preg_match($regex,$fecha)) {
+
+        $array = explode('/',$fecha);
+
+        if(checkdate($array[1],$array[0],$array[2])) {
+
+            $var = sprintf('%02d/%02d/%04d', $array[0], $array[1], $array[2]);
+            return true;
+
+        }
+    }
+
+    $var = $defecto;
+    return false;
+
 }
 
 /**
@@ -50,7 +80,27 @@ function validaFecha(string &$var, string $defecto):bool {
  * @return boolean
  */
 function validaHora(string &$var, string $defecto):bool {
-    return true;
+    
+    $hora = trim($var);
+    $regex = '/^\d{1,2}\:\d{1,2}\:\d{1,2}$/';
+
+    if(preg_match($regex,$hora)) {
+
+        $array = explode(':', $hora);
+        $date = DateTime::createFromFormat('!H:i:s', $hora);
+
+        if (($date !== false) && ($date->format('G:i:s') === sprintf('%d:%02d:%02d', $array[0], $array[1], $array[2]))) {
+
+            $var = sprintf('%02d:%02d:%02d', $array[0], $array[1], $array[2]);
+            return true;
+
+        }
+
+    }
+
+    $var = $defecto;
+    return false;
+
 }
 
 /**
@@ -62,7 +112,18 @@ function validaHora(string &$var, string $defecto):bool {
  * @return boolean
  */
 function validaEmail(string &$var, string $defecto):bool {
-    return true;
+
+    $email = trim($var);
+    $regex = '/^[a-zA-Z0-9._-]+@[a-zA-Z0-9-]+\.[a-zA-Z]{2,}$/';
+
+    if(preg_match($regex,$email)) {
+        $var = $email;
+        return true;
+    }
+
+    $var = $defecto;
+    return false;
+    
 }
 
 /**
@@ -75,7 +136,17 @@ function validaEmail(string &$var, string $defecto):bool {
  * @return boolean
  */
 function validaCadena(string &$var, int $longitud, string $defecto):bool {
-    return true;
+    
+    $cadena = trim($var);
+
+    if(mb_strlen($cadena,'UTF-8') <= $longitud) {
+        $var = $cadena;
+        return true;
+    }
+    
+    $var = $defecto;
+    return false;
+
 }
 
 /**
@@ -87,8 +158,15 @@ function validaCadena(string &$var, int $longitud, string $defecto):bool {
  * @param string $defecto
  * @return boolean 
  */
-function validaExpresión(string &$var, string $expresion, string $defecto):bool {
-    return true;
+function validaExpresion(string &$var, string $expresion, string $defecto):bool {
+    $cadena = trim($var);
+    if(preg_match($expresion,$cadena)) {
+        $var = $cadena;
+        return true;
+    }
+
+    $var = $defecto;
+    return false;
 }
 
 /**
@@ -101,5 +179,15 @@ function validaExpresión(string &$var, string $expresion, string $defecto):bool
  * @return boolean
  */
 function validaRango(mixed $var, array $posibles, int $tipo=1):bool {
-    return true;
+
+    if ($tipo == 1) {
+        return in_array($var, $posibles);
+    }
+
+    if ($tipo == 2) {
+        return array_key_exists($var, $posibles);
+    }
+
+    return false;
+
 }
