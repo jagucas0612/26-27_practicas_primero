@@ -41,5 +41,9 @@ function cuerpo()
     <a href="./expresiones_regulares.php">Expresiones regulares</a>
     <a href="./index_funciones.php">Funciones</a>
     <a href="./pagformulario.php">Formulario</a>
+    <a href="./cargapagina.php">Carga Página</a>
+    <a href="./pruebaficheros.php">Prueba Ficheros</a>
+    <a href="./pruebaimagen.php">Prueba Imagen</a>
+    <a href="./pruebacookie-sesion.php">Prueba Cookie</a>
 <?php
 }
